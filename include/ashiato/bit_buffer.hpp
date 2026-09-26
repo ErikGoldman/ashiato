@@ -349,7 +349,6 @@ public:
         const std::size_t whole = source.bit_size_ / 8U;
         if (whole > 0U) {
             bytes_.back() = static_cast<std::uint8_t>(bytes_.back() & ((1U << shift) - 1U));
-            bytes_.reserve(bytes_.size() + whole + 1U);
         }
         for (std::size_t byte = 0; byte < whole; ++byte) {
             const std::uint8_t value = source.bytes_[byte];
