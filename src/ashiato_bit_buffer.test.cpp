@@ -302,3 +302,100 @@ TEST_CASE("bit buffer endian-safe scalar reads reject truncated payloads") {
 
     REQUIRE_THROWS_AS(buffer.read_uint16_le(), std::out_of_range);
 }
+
+namespace {
+
+// THE OLD BIT LOOPS, kept here as the reference the byte-wise copies must match bit for bit.
+void reference_write_buffer_bits(ashiato::BitBuffer& destination, const ashiato::BitBuffer& source) {
+    for (std::size_t bit = 0; bit < source.bit_size(); ++bit) {
+        const bool value = (source.bytes()[bit / 8U] & static_cast<std::uint8_t>(1U << (bit % 8U))) != 0;
+        destination.write_bool(value);
+    }
+}
+
+void reference_read_buffer_bits(ashiato::BitBuffer& source, ashiato::BitBuffer& out, std::size_t num_bits) {
+    for (std::size_t bit = 0; bit < num_bits; ++bit) {
+        out.write_bool(source.read_bool());
+    }
+}
+
+// A buffer of `bits` random bits whose last byte also carries random STALE bits past bit_size, as assign_bytes allows.
+ashiato::BitBuffer random_bits(std::uint32_t& state, std::size_t bits) {
+    std::vector<std::uint8_t> bytes((bits + 7U) / 8U);
+    for (std::uint8_t& byte : bytes) {
+        state = state * 1664525U + 1013904223U;
+        byte = static_cast<std::uint8_t>(state >> 24U);
+    }
+    ashiato::BitBuffer buffer;
+    buffer.assign_bytes(bytes, bits);
+    return buffer;
+}
+
+}  // namespace
+
+TEST_CASE("bit buffer copies unaligned buffers exactly as the bit loop did, at every alignment") {
+    std::uint32_t state = 20260924U;
+    for (std::size_t destination_offset = 0; destination_offset < 24U; ++destination_offset) {
+        for (std::size_t source_bits = 0; source_bits < 90U; source_bits += 1U + (source_bits % 7U)) {
+            const ashiato::BitBuffer prefix = random_bits(state, destination_offset);
+            const ashiato::BitBuffer source = random_bits(state, source_bits);
+
+            ashiato::BitBuffer fast = prefix;
+            fast.write_buffer_bits(source);
+            ashiato::BitBuffer slow = prefix;
+            reference_write_buffer_bits(slow, source);
+
+            REQUIRE(fast.bit_size() == slow.bit_size());
+            REQUIRE(fast.bytes() == slow.bytes());
+            // And a write after the copy lands where it would have.
+            fast.write_bits(0b1011, 4U);
+            slow.write_bits(0b1011, 4U);
+            REQUIRE(fast.bytes() == slow.bytes());
+        }
+    }
+}
+
+TEST_CASE("bit buffer reads unaligned ranges exactly as the bit loop did, at every alignment") {
+    std::uint32_t state = 924U;
+    for (std::size_t read_offset = 0; read_offset < 16U; ++read_offset) {
+        for (std::size_t out_offset = 0; out_offset < 16U; ++out_offset) {
+            for (std::size_t num_bits = 0; num_bits < 70U; num_bits += 1U + (num_bits % 5U)) {
+                const ashiato::BitBuffer source = random_bits(state, read_offset + num_bits + (num_bits % 3U));
+                const ashiato::BitBuffer out_prefix = random_bits(state, out_offset);
+
+                ashiato::BitBuffer fast_source = source;
+                fast_source.skip_bits(read_offset);
+                ashiato::BitBuffer fast_out = out_prefix;
+                fast_source.read_buffer_bits(fast_out, num_bits);
+
+                ashiato::BitBuffer slow_source = source;
+                slow_source.skip_bits(read_offset);
+                ashiato::BitBuffer slow_out = out_prefix;
+                reference_read_buffer_bits(slow_source, slow_out, num_bits);
+
+                REQUIRE(fast_out.bit_size() == slow_out.bit_size());
+                REQUIRE(fast_out.bytes() == slow_out.bytes());
+                REQUIRE(fast_source.remaining_bits() == slow_source.remaining_bits());
+            }
+        }
+    }
+}
+
+TEST_CASE("bit buffer copies into a payload assign_bytes kept longer than its bits exactly as the bit loop did") {
+    std::uint32_t state = 42U;
+    for (std::size_t prefix_bits = 1; prefix_bits < 16U; ++prefix_bits) {
+        // Only UNALIGNED destinations: at a whole byte write_buffer_bits appends to the vector's end while write_bool
+        // writes by index, so the two already disagree on a longer payload there, and that path is not changed here.
+        if (prefix_bits % 8U == 0U) {
+            continue;
+        }
+        const ashiato::BitBuffer source = random_bits(state, 37U);
+        ashiato::BitBuffer fast;
+        fast.assign_bytes(std::vector<std::uint8_t>{0xA5U, 0x5AU, 0xFFU}, prefix_bits);
+        ashiato::BitBuffer slow = fast;
+        fast.write_buffer_bits(source);
+        reference_write_buffer_bits(slow, source);
+        REQUIRE(fast.bit_size() == slow.bit_size());
+        REQUIRE(fast.bytes() == slow.bytes());
+    }
+}

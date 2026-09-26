@@ -332,7 +332,31 @@ public:
             return;
         }
 
-        for (std::size_t bit = 0; bit < source.bit_size_; ++bit) {
+        // UNALIGNED: a byte at a time, shifted, rather than a bit at a time -- the same bytes, stale bits past bit_size_
+        // included. A whole byte overwrites every bit above `shift` in the last byte, as eight write_bool calls would,
+        // so those bits are cleared before the first is OR-ed in and left alone when there is no whole byte to copy.
+        // A payload assign_bytes kept longer than byte_size() has its tail byte somewhere other than bytes_.back(); the
+        // bit loop, which indexes by bit_size_, is the one that knows where, so it keeps that rare case.
+        if (bytes_.size() != byte_size()) {
+            for (std::size_t bit = 0; bit < source.bit_size_; ++bit) {
+                const bool value =
+                    (source.bytes_[bit / 8U] & static_cast<std::uint8_t>(1U << (bit % 8U))) != 0;
+                write_bool(value);
+            }
+            return;
+        }
+        const std::size_t shift = bit_size_ % 8U;
+        const std::size_t whole = source.bit_size_ / 8U;
+        if (whole > 0U) {
+            bytes_.back() = static_cast<std::uint8_t>(bytes_.back() & ((1U << shift) - 1U));
+        }
+        for (std::size_t byte = 0; byte < whole; ++byte) {
+            const std::uint8_t value = source.bytes_[byte];
+            bytes_.back() = static_cast<std::uint8_t>(bytes_.back() | static_cast<std::uint8_t>(value << shift));
+            bytes_.push_back(static_cast<std::uint8_t>(value >> (8U - shift)));
+        }
+        bit_size_ += whole * 8U;
+        for (std::size_t bit = whole * 8U; bit < source.bit_size_; ++bit) {
             const bool value =
                 (source.bytes_[bit / 8U] & static_cast<std::uint8_t>(1U << (bit % 8U))) != 0;
             write_bool(value);
@@ -352,7 +376,27 @@ public:
             return;
         }
 
-        for (std::size_t bit = 0; bit < num_bits; ++bit) {
+        // UNALIGNED: whole bytes gathered with a shift into a byte-aligned buffer and appended with write_buffer_bits,
+        // rather than a bit at a time -- the same bits in the same places. Every bit gathered lies inside the range
+        // ensure_can_read has just checked, so no bit past bit_size_ (stale or otherwise) is ever read.
+        const std::size_t whole = num_bits / 8U;
+        if (whole > 0U) {
+            const std::size_t shift = read_bit_ % 8U;
+            const std::size_t first = read_bit_ / 8U;
+            BitBuffer chunk;
+            chunk.bytes_.resize(whole);
+            for (std::size_t byte = 0; byte < whole; ++byte) {
+                const std::uint8_t low = static_cast<std::uint8_t>(bytes_[first + byte] >> shift);
+                const std::uint8_t high = shift == 0U
+                    ? std::uint8_t{0}
+                    : static_cast<std::uint8_t>(bytes_[first + byte + 1U] << (8U - shift));
+                chunk.bytes_[byte] = static_cast<std::uint8_t>(low | high);
+            }
+            chunk.bit_size_ = whole * 8U;
+            read_bit_ += whole * 8U;
+            out.write_buffer_bits(chunk);
+        }
+        for (std::size_t bit = whole * 8U; bit < num_bits; ++bit) {
             out.write_bool(read_bool());
         }
     }
