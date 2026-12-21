@@ -1,160 +1,160 @@
 {
   "schema_version": 1,
-  "commit": "37ed4d532cb64fae417f4ea514e300f2d7b6f4e0",
-  "short_commit": "37ed4d532cb6",
-  "run_slug": "20260602T034408Z-37ed4d532cb6",
+  "commit": "98347a93a09429270d6d4f23330fb8d8a4dd1f4e",
+  "short_commit": "98347a93a094",
+  "run_slug": "20261221T061918Z-98347a93a094",
   "ref": "main",
   "repository": "ErikGoldman/ashiato",
-  "run_id": "26796948837",
+  "run_id": "50741814522",
   "run_attempt": "1",
-  "started_at": "2026-06-02T03:44:08.346271+00:00",
-  "finished_at": "2026-06-02T03:44:15.088152+00:00",
+  "started_at": "2026-12-21T06:19:18.825788+00:00",
+  "finished_at": "2026-12-21T06:19:25.725143+00:00",
   "subset": "characteristic",
   "benchmark_filter": "^(BM_IterateEightComponents/16384|BM_IterateEightComponentsOwnedGroupView/16384|BM_IterateSparseTwoComponentView/16384/10|BM_IterateWriteOwnedGroupViewEightComponents/16384|BM_AccessViewReadWrite/16384|BM_AddRemoveComponents/16384|BM_GroupMaintenanceAddRemove/16384|BM_Snapshot/16384|BM_DeltaSnapshotDirtyValues/16384|BM_DeltaSnapshotStructuralChanges/16384|BM_DeltaSnapshotRestoreStructuralChanges/16384|BM_RuntimeEnsureExistingWriteRead/16384|BM_JobScheduleReadOnly/256|BM_RunJobsSingleThread/16384|BM_RunJobsParallelThreadPool/16384|BM_RunJobsParallelOverlappingWritesThreadPool/16384)$",
   "cpu": [
     {
       "name": "BM_IterateSparseTwoComponentView/16384/10",
-      "real_time": 13194.20393568298,
-      "cpu_time": 13193.041740674955,
+      "real_time": 10651.59275683673,
+      "cpu_time": 10649.377790096085,
       "time_unit": "ns",
-      "items_per_second": 124232154.51118165,
+      "items_per_second": 153905705.3196356,
       "bytes_per_second": null,
-      "iterations": 21394
+      "iterations": 27060
     },
     {
       "name": "BM_AddRemoveComponents/16384",
-      "real_time": 9599768.129031956,
-      "cpu_time": 9594319.774193546,
+      "real_time": 1372402.2736318598,
+      "cpu_time": 1372260.4079601993,
       "time_unit": "ns",
-      "items_per_second": 3415354.1648818273,
+      "items_per_second": 23878849.677451596,
       "bytes_per_second": null,
-      "iterations": 31
+      "iterations": 201
     },
     {
       "name": "BM_IterateEightComponents/16384",
-      "real_time": 1327440.7358491148,
-      "cpu_time": 1327298.83490566,
+      "real_time": 1082153.6437246988,
+      "cpu_time": 1082093.153846154,
       "time_unit": "ns",
-      "items_per_second": 12343866.78352243,
+      "items_per_second": 15141025.466952898,
       "bytes_per_second": null,
-      "iterations": 212
+      "iterations": 247
     },
     {
       "name": "BM_IterateEightComponentsOwnedGroupView/16384",
-      "real_time": 494246.40316901484,
-      "cpu_time": 493820.0897887328,
+      "real_time": 407626.615942034,
+      "cpu_time": 407608.11014492734,
       "time_unit": "ns",
-      "items_per_second": 33178075.049578153,
+      "items_per_second": 40195471.07189447,
       "bytes_per_second": null,
-      "iterations": 568
+      "iterations": 690
     },
     {
       "name": "BM_IterateWriteOwnedGroupViewEightComponents/16384",
-      "real_time": 788408.451327421,
-      "cpu_time": 788413.1710914454,
+      "real_time": 708794.5202020231,
+      "cpu_time": 708601.0909090912,
       "time_unit": "ns",
-      "items_per_second": 166247856.84205344,
+      "items_per_second": 184972901.79421368,
       "bytes_per_second": null,
-      "iterations": 339
+      "iterations": 396
     },
     {
       "name": "BM_AccessViewReadWrite/16384",
-      "real_time": 124670.93397524366,
-      "cpu_time": 124663.74094452077,
+      "real_time": 98916.61219425885,
+      "cpu_time": 98915.11556185747,
       "time_unit": "ns",
-      "items_per_second": 131425544.23496233,
+      "items_per_second": 165636969.70817482,
       "bytes_per_second": null,
-      "iterations": 2181
+      "iterations": 2821
     },
     {
       "name": "BM_GroupMaintenanceAddRemove/16384",
-      "real_time": 11439137.346153727,
-      "cpu_time": 11438097.346153846,
+      "real_time": 2455214.3008848717,
+      "cpu_time": 2454993.6371681415,
       "time_unit": "ns",
-      "items_per_second": 2864812.1281306027,
+      "items_per_second": 13347488.768972209,
       "bytes_per_second": null,
-      "iterations": 26
+      "iterations": 113
     },
     {
       "name": "BM_Snapshot/16384",
-      "real_time": 861634.8792569911,
-      "cpu_time": 860970.9040247685,
+      "real_time": 604692.0941828499,
+      "cpu_time": 604695.6343490303,
       "time_unit": "ns",
-      "items_per_second": 152237432.63248453,
+      "items_per_second": 216756980.7926631,
       "bytes_per_second": null,
-      "iterations": 323
+      "iterations": 361
     },
     {
       "name": "BM_DeltaSnapshotDirtyValues/16384",
-      "real_time": 59038.56054479749,
-      "cpu_time": 58994.418812513286,
+      "real_time": 42464.19484108629,
+      "cpu_time": 42464.764624596966,
       "time_unit": "ns",
-      "items_per_second": 34715148.33477094,
+      "items_per_second": 48228219.751246,
       "bytes_per_second": null,
-      "iterations": 4699
+      "iterations": 6513
     },
     {
       "name": "BM_DeltaSnapshotStructuralChanges/16384",
-      "real_time": 57652.04045174527,
-      "cpu_time": 57650.669815195084,
+      "real_time": 49294.71054030059,
+      "cpu_time": 49292.54862710363,
       "time_unit": "ns",
-      "items_per_second": 17762152.691070773,
+      "items_per_second": 20773930.918981757,
       "bytes_per_second": null,
-      "iterations": 4870
+      "iterations": 5645
     },
     {
       "name": "BM_DeltaSnapshotRestoreStructuralChanges/16384",
-      "real_time": 226840.55656459936,
-      "cpu_time": 226819.59454996383,
+      "real_time": 198334.27569104478,
+      "cpu_time": 198457.37562012955,
       "time_unit": "ns",
-      "items_per_second": 4514601.139428601,
+      "items_per_second": 5159798.1521233795,
       "bytes_per_second": null,
-      "iterations": 1211
+      "iterations": 1411
     },
     {
       "name": "BM_RuntimeEnsureExistingWriteRead/16384",
-      "real_time": 517215.3086876315,
-      "cpu_time": 517177.67467652506,
+      "real_time": 428977.2980030804,
+      "cpu_time": 428964.70199692796,
       "time_unit": "ns",
-      "items_per_second": 95038905.20939966,
+      "items_per_second": 114582854.41945757,
       "bytes_per_second": null,
-      "iterations": 541
+      "iterations": 651
     },
     {
       "name": "BM_JobScheduleReadOnly/256",
-      "real_time": 142.85501344328506,
-      "cpu_time": 142.8306242416685,
+      "real_time": 48.84977243770331,
+      "cpu_time": 48.849376896027046,
       "time_unit": "ns",
-      "items_per_second": 1792332711.2738066,
+      "items_per_second": 5240599087.781213,
       "bytes_per_second": null,
-      "iterations": 1965665
+      "iterations": 5761719
     },
     {
       "name": "BM_RunJobsSingleThread/16384",
-      "real_time": 457313.03548387537,
-      "cpu_time": 457180.7951612906,
+      "real_time": 394722.24118476646,
+      "cpu_time": 394628.0169252468,
       "time_unit": "ns",
-      "items_per_second": 143348103.6246925,
+      "items_per_second": 166070317.33485433,
       "bytes_per_second": null,
-      "iterations": 620
+      "iterations": 709
     },
     {
       "name": "BM_RunJobsParallelThreadPool/16384",
-      "real_time": 761288.7929104497,
-      "cpu_time": 504854.17164179106,
+      "real_time": 501354.2915632857,
+      "cpu_time": 336603.42555831274,
       "time_unit": "ns",
-      "items_per_second": 129811743.03636286,
+      "items_per_second": 194697959.15266654,
       "bytes_per_second": null,
-      "iterations": 536
+      "iterations": 806
     },
     {
       "name": "BM_RunJobsParallelOverlappingWritesThreadPool/16384",
-      "real_time": 624993.6916932843,
-      "cpu_time": 442601.57507987285,
+      "real_time": 423590.68096233386,
+      "cpu_time": 297240.08368200884,
       "time_unit": "ns",
-      "items_per_second": 148069965.60772118,
+      "items_per_second": 220481703.5044009,
       "bytes_per_second": null,
-      "iterations": 626
+      "iterations": 956
     }
   ]
 }

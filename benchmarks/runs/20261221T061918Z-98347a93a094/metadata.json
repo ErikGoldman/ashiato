@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "commit": "98347a93a09429270d6d4f23330fb8d8a4dd1f4e",
+  "short_commit": "98347a93a094",
+  "run_slug": "20261221T061918Z-98347a93a094",
+  "ref": "main",
+  "repository": "ErikGoldman/ashiato",
+  "run_id": "50741814522",
+  "run_attempt": "1",
+  "started_at": "2026-12-21T06:19:18.825788+00:00",
+  "finished_at": "2026-12-21T06:19:25.725143+00:00",
+  "subset": "characteristic"
+}

@@ -1,7 +1,21 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-07-12T02:57:30.126012+00:00",
+  "generated_at": "2026-12-21T06:19:56.083990+00:00",
   "runs": [
+    {
+      "run_slug": "20261221T061918Z-98347a93a094",
+      "title": "20261221T061918Z-98347a93a094",
+      "commit": "98347a93a09429270d6d4f23330fb8d8a4dd1f4e",
+      "short_commit": "98347a93a094",
+      "ref": "main",
+      "run_id": "50741814522",
+      "run_attempt": "1",
+      "started_at": "2026-12-21T06:19:18.825788+00:00",
+      "finished_at": "2026-12-21T06:19:25.725143+00:00",
+      "subset": "characteristic",
+      "benchmark_filter": "^(BM_IterateEightComponents/16384|BM_IterateEightComponentsOwnedGroupView/16384|BM_IterateSparseTwoComponentView/16384/10|BM_IterateWriteOwnedGroupViewEightComponents/16384|BM_AccessViewReadWrite/16384|BM_AddRemoveComponents/16384|BM_GroupMaintenanceAddRemove/16384|BM_Snapshot/16384|BM_DeltaSnapshotDirtyValues/16384|BM_DeltaSnapshotStructuralChanges/16384|BM_DeltaSnapshotRestoreStructuralChanges/16384|BM_RuntimeEnsureExistingWriteRead/16384|BM_JobScheduleReadOnly/256|BM_RunJobsSingleThread/16384|BM_RunJobsParallelThreadPool/16384|BM_RunJobsParallelOverlappingWritesThreadPool/16384)$",
+      "result_path": "20261221T061918Z-98347a93a094/result.json"
+    },
     {
       "run_slug": "20260712T025628Z-820c5b0ba9de",
       "title": "20260712T025628Z-820c5b0ba9de",
@@ -127,20 +141,6 @@
       "subset": "characteristic",
       "benchmark_filter": "^(BM_IterateEightComponents/16384|BM_IterateEightComponentsOwnedGroupView/16384|BM_IterateSparseTwoComponentView/16384/10|BM_IterateWriteOwnedGroupViewEightComponents/16384|BM_AccessViewReadWrite/16384|BM_AddRemoveComponents/16384|BM_GroupMaintenanceAddRemove/16384|BM_Snapshot/16384|BM_DeltaSnapshotDirtyValues/16384|BM_DeltaSnapshotStructuralChanges/16384|BM_DeltaSnapshotRestoreStructuralChanges/16384|BM_RuntimeEnsureExistingWriteRead/16384|BM_JobScheduleReadOnly/256|BM_RunJobsSingleThread/16384|BM_RunJobsParallelThreadPool/16384|BM_RunJobsParallelOverlappingWritesThreadPool/16384)$",
       "result_path": "20260606T235439Z-af1e1c8dd569/result.json"
-    },
-    {
-      "run_slug": "20260602T034408Z-37ed4d532cb6",
-      "title": "20260602T034408Z-37ed4d532cb6",
-      "commit": "37ed4d532cb64fae417f4ea514e300f2d7b6f4e0",
-      "short_commit": "37ed4d532cb6",
-      "ref": "main",
-      "run_id": "26796948837",
-      "run_attempt": "1",
-      "started_at": "2026-06-02T03:44:08.346271+00:00",
-      "finished_at": "2026-06-02T03:44:15.088152+00:00",
-      "subset": "characteristic",
-      "benchmark_filter": "^(BM_IterateEightComponents/16384|BM_IterateEightComponentsOwnedGroupView/16384|BM_IterateSparseTwoComponentView/16384/10|BM_IterateWriteOwnedGroupViewEightComponents/16384|BM_AccessViewReadWrite/16384|BM_AddRemoveComponents/16384|BM_GroupMaintenanceAddRemove/16384|BM_Snapshot/16384|BM_DeltaSnapshotDirtyValues/16384|BM_DeltaSnapshotStructuralChanges/16384|BM_DeltaSnapshotRestoreStructuralChanges/16384|BM_RuntimeEnsureExistingWriteRead/16384|BM_JobScheduleReadOnly/256|BM_RunJobsSingleThread/16384|BM_RunJobsParallelThreadPool/16384|BM_RunJobsParallelOverlappingWritesThreadPool/16384)$",
-      "result_path": "20260602T034408Z-37ed4d532cb6/result.json"
     }
   ]
 }

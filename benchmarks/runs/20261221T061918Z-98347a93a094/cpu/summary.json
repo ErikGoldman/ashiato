@@ -1,0 +1,146 @@
+[
+  {
+    "name": "BM_IterateSparseTwoComponentView/16384/10",
+    "real_time": 10651.59275683673,
+    "cpu_time": 10649.377790096085,
+    "time_unit": "ns",
+    "items_per_second": 153905705.3196356,
+    "bytes_per_second": null,
+    "iterations": 27060
+  },
+  {
+    "name": "BM_AddRemoveComponents/16384",
+    "real_time": 1372402.2736318598,
+    "cpu_time": 1372260.4079601993,
+    "time_unit": "ns",
+    "items_per_second": 23878849.677451596,
+    "bytes_per_second": null,
+    "iterations": 201
+  },
+  {
+    "name": "BM_IterateEightComponents/16384",
+    "real_time": 1082153.6437246988,
+    "cpu_time": 1082093.153846154,
+    "time_unit": "ns",
+    "items_per_second": 15141025.466952898,
+    "bytes_per_second": null,
+    "iterations": 247
+  },
+  {
+    "name": "BM_IterateEightComponentsOwnedGroupView/16384",
+    "real_time": 407626.615942034,
+    "cpu_time": 407608.11014492734,
+    "time_unit": "ns",
+    "items_per_second": 40195471.07189447,
+    "bytes_per_second": null,
+    "iterations": 690
+  },
+  {
+    "name": "BM_IterateWriteOwnedGroupViewEightComponents/16384",
+    "real_time": 708794.5202020231,
+    "cpu_time": 708601.0909090912,
+    "time_unit": "ns",
+    "items_per_second": 184972901.79421368,
+    "bytes_per_second": null,
+    "iterations": 396
+  },
+  {
+    "name": "BM_AccessViewReadWrite/16384",
+    "real_time": 98916.61219425885,
+    "cpu_time": 98915.11556185747,
+    "time_unit": "ns",
+    "items_per_second": 165636969.70817482,
+    "bytes_per_second": null,
+    "iterations": 2821
+  },
+  {
+    "name": "BM_GroupMaintenanceAddRemove/16384",
+    "real_time": 2455214.3008848717,
+    "cpu_time": 2454993.6371681415,
+    "time_unit": "ns",
+    "items_per_second": 13347488.768972209,
+    "bytes_per_second": null,
+    "iterations": 113
+  },
+  {
+    "name": "BM_Snapshot/16384",
+    "real_time": 604692.0941828499,
+    "cpu_time": 604695.6343490303,
+    "time_unit": "ns",
+    "items_per_second": 216756980.7926631,
+    "bytes_per_second": null,
+    "iterations": 361
+  },
+  {
+    "name": "BM_DeltaSnapshotDirtyValues/16384",
+    "real_time": 42464.19484108629,
+    "cpu_time": 42464.764624596966,
+    "time_unit": "ns",
+    "items_per_second": 48228219.751246,
+    "bytes_per_second": null,
+    "iterations": 6513
+  },
+  {
+    "name": "BM_DeltaSnapshotStructuralChanges/16384",
+    "real_time": 49294.71054030059,
+    "cpu_time": 49292.54862710363,
+    "time_unit": "ns",
+    "items_per_second": 20773930.918981757,
+    "bytes_per_second": null,
+    "iterations": 5645
+  },
+  {
+    "name": "BM_DeltaSnapshotRestoreStructuralChanges/16384",
+    "real_time": 198334.27569104478,
+    "cpu_time": 198457.37562012955,
+    "time_unit": "ns",
+    "items_per_second": 5159798.1521233795,
+    "bytes_per_second": null,
+    "iterations": 1411
+  },
+  {
+    "name": "BM_RuntimeEnsureExistingWriteRead/16384",
+    "real_time": 428977.2980030804,
+    "cpu_time": 428964.70199692796,
+    "time_unit": "ns",
+    "items_per_second": 114582854.41945757,
+    "bytes_per_second": null,
+    "iterations": 651
+  },
+  {
+    "name": "BM_JobScheduleReadOnly/256",
+    "real_time": 48.84977243770331,
+    "cpu_time": 48.849376896027046,
+    "time_unit": "ns",
+    "items_per_second": 5240599087.781213,
+    "bytes_per_second": null,
+    "iterations": 5761719
+  },
+  {
+    "name": "BM_RunJobsSingleThread/16384",
+    "real_time": 394722.24118476646,
+    "cpu_time": 394628.0169252468,
+    "time_unit": "ns",
+    "items_per_second": 166070317.33485433,
+    "bytes_per_second": null,
+    "iterations": 709
+  },
+  {
+    "name": "BM_RunJobsParallelThreadPool/16384",
+    "real_time": 501354.2915632857,
+    "cpu_time": 336603.42555831274,
+    "time_unit": "ns",
+    "items_per_second": 194697959.15266654,
+    "bytes_per_second": null,
+    "iterations": 806
+  },
+  {
+    "name": "BM_RunJobsParallelOverlappingWritesThreadPool/16384",
+    "real_time": 423590.68096233386,
+    "cpu_time": 297240.08368200884,
+    "time_unit": "ns",
+    "items_per_second": 220481703.5044009,
+    "bytes_per_second": null,
+    "iterations": 956
+  }
+]
