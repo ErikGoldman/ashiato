@@ -2002,6 +2002,7 @@ private:
         bool has_dirty_tombstone_at_position(std::size_t position) const;
         bool has_destroy_tombstone_at_position(std::size_t position) const;
         const void* get_dense(std::size_t dense) const;
+        bool is_dirty_dense(std::size_t dense) const;
         void swap_dense(std::uint32_t lhs, std::uint32_t rhs);
         void move_index_to_dense(std::uint32_t index, std::uint32_t dense);
         void* write_unchecked_without_dirty(std::uint32_t index);

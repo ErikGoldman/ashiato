@@ -10,6 +10,7 @@
 #include <cstring>
 #include <limits>
 #include <map>
+#include <optional>
 #include <sstream>
 #include <type_traits>
 
@@ -587,25 +588,30 @@ public:
         std::size_t handled = 0;
         for (std::size_t i = 0; i < clients_.size();) {
             Client& client = clients_[i];
-            if (read_client(client) == ClientReadResult::Closed) {
-                close_socket(client.socket);
-                clients_.erase(clients_.begin() + static_cast<std::ptrdiff_t>(i));
-                continue;
-            }
-            if (handled < options_.max_requests_per_poll && request_complete(client)) {
-                if (request_method(client.buffer) == "OPTIONS") {
-                    write_options_response(client.socket);
+            if (!client.reply) {
+                const ClientReadResult reading = read_client(client);
+                // A client that has sent a whole request and then ended its side of the connection still reads the
+                // answer, so it is only closed unanswered when its request isn't whole.
+                if (handled < options_.max_requests_per_poll && request_complete(client)) {
+                    client.reply = request_method(client.buffer) == "OPTIONS"
+                        ? options_response()
+                        : json_response(handle_graphql(request_body(client.buffer)));
+                    ++handled;
+                } else if (reading == ClientReadResult::Closed) {
+                    close_socket(client.socket);
+                    clients_.erase(clients_.begin() + static_cast<std::ptrdiff_t>(i));
+                    continue;
                 } else {
-                    const std::string body = request_body(client.buffer);
-                    const std::string response = handle_graphql(body);
-                    write_response(client.socket, response);
+                    ++i;
+                    continue;
                 }
-                close_socket(client.socket);
-                clients_.erase(clients_.begin() + static_cast<std::ptrdiff_t>(i));
-                ++handled;
+            }
+            if (send_reply(client) == SendResult::Waiting) {
+                ++i;
                 continue;
             }
-            ++i;
+            close_socket(client.socket);
+            clients_.erase(clients_.begin() + static_cast<std::ptrdiff_t>(i));
         }
     }
 
@@ -617,7 +623,35 @@ private:
     struct Client {
         Socket socket = invalid_socket;
         std::string buffer;
+        // A reply longer than the socket takes at once is sent over later polls; the client is closed once it all
+        // is, since a non-blocking send of the rest would fail and cut the reply short.
+        std::optional<std::string> reply;
+        std::size_t sent = 0;
     };
+
+    enum class SendResult {
+        Done,
+        Waiting,
+        Failed
+    };
+
+    static SendResult send_reply(Client& client) {
+        const std::string& reply = *client.reply;
+        while (client.sent < reply.size()) {
+            const char* cursor = reply.data() + client.sent;
+            const std::size_t remaining = reply.size() - client.sent;
+#ifdef _WIN32
+            const int sent = send(client.socket, cursor, static_cast<int>(remaining), 0);
+#else
+            const ssize_t sent = send(client.socket, cursor, remaining, 0);
+#endif
+            if (sent <= 0) {
+                return sent < 0 && would_block() ? SendResult::Waiting : SendResult::Failed;
+            }
+            client.sent += static_cast<std::size_t>(sent);
+        }
+        return SendResult::Done;
+    }
 
     enum class ClientReadResult {
         Open,
@@ -637,7 +671,7 @@ private:
                 close_socket(client);
                 continue;
             }
-            clients_.push_back(Client{client, {}});
+            clients_.push_back(Client{client, {}, std::nullopt, 0});
         }
     }
 
@@ -720,7 +754,7 @@ private:
         return end == std::string::npos ? std::string{} : request.substr(0, end);
     }
 
-    static void write_options_response(Socket socket) {
+    static std::string options_response() {
         std::ostringstream response;
         response << "HTTP/1.1 204 No Content\r\n"
                  << "Access-Control-Allow-Origin: *\r\n"
@@ -729,24 +763,10 @@ private:
                  << "Access-Control-Max-Age: 600\r\n"
                  << "Connection: close\r\n"
                  << "Content-Length: 0\r\n\r\n";
-        const std::string bytes = response.str();
-        const char* cursor = bytes.data();
-        std::size_t remaining = bytes.size();
-        while (remaining > 0) {
-#ifdef _WIN32
-            const int sent = send(socket, cursor, static_cast<int>(remaining), 0);
-#else
-            const ssize_t sent = send(socket, cursor, remaining, 0);
-#endif
-            if (sent <= 0) {
-                return;
-            }
-            cursor += sent;
-            remaining -= static_cast<std::size_t>(sent);
-        }
+        return response.str();
     }
 
-    static void write_response(Socket socket, const std::string& body) {
+    static std::string json_response(const std::string& body) {
         std::ostringstream response;
         response << "HTTP/1.1 200 OK\r\n"
                  << "Content-Type: application/json\r\n"
@@ -756,22 +776,9 @@ private:
                  << "Connection: close\r\n"
                  << "Content-Length: " << body.size() << "\r\n\r\n"
                  << body;
-        const std::string bytes = response.str();
-        const char* cursor = bytes.data();
-        std::size_t remaining = bytes.size();
-        while (remaining > 0) {
-#ifdef _WIN32
-            const int sent = send(socket, cursor, static_cast<int>(remaining), 0);
-#else
-            const ssize_t sent = send(socket, cursor, remaining, 0);
-#endif
-            if (sent <= 0) {
-                return;
-            }
-            cursor += sent;
-            remaining -= static_cast<std::size_t>(sent);
-        }
+        return response.str();
     }
+
 
     std::string handle_graphql(const std::string& body) {
         JsonValue request = JsonParser(body).parse();

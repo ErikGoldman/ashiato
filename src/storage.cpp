@@ -381,6 +381,10 @@ const void* Registry::TypeErasedStorage::get_dense(std::size_t dense) const {
     return data_ + dense * info_.size;
 }
 
+bool Registry::TypeErasedStorage::is_dirty_dense(std::size_t dense) const {
+    return dirty_[dense] != 0;
+}
+
 void Registry::TypeErasedStorage::swap_dense(std::uint32_t lhs, std::uint32_t rhs) {
     if (lhs == rhs) {
         return;
