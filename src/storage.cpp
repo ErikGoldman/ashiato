@@ -304,14 +304,6 @@ void Registry::TypeErasedStorage::mark_dirty(std::uint32_t index) {
     mark_dirty_dense(sparse_[index]);
 }
 
-std::size_t Registry::TypeErasedStorage::dense_size() const noexcept {
-    return size_;
-}
-
-std::uint32_t Registry::TypeErasedStorage::dense_index_at(std::size_t dense) const {
-    return dense_indices_[dense];
-}
-
 std::uint32_t Registry::TypeErasedStorage::dense_position(std::uint32_t index) const {
     return contains(index) ? sparse_[index] : npos;
 }
