@@ -620,34 +620,43 @@ static const ComponentSerializationRegistry::Entry* persistent_serialization_for
     return &found->second;
 }
 
-static std::vector<unsigned char> quantized_value(
-    const ComponentSerializationOps& ops,
-    const Registry::TypeErasedStorage& storage,
-    std::uint32_t entity_index) {
-    const void* value = storage.get(entity_index);
-    if (value == nullptr) {
-        throw std::logic_error("persistent snapshot baseline value is missing");
+// A component's values in a baseline snapshot, by entity index. A snapshot's storages are compact copies with no
+// index lookup (it is only rebuilt on restore), so the lookup is built here, once per storage, from dense order.
+class BaselineValues {
+public:
+    BaselineValues(const Registry::Snapshot* baseline, const Registry::ComponentRecord& record) {
+        if (baseline == nullptr) {
+            return;
+        }
+        const auto found_storage = baseline->storages_.find(Registry::entity_index(record.entity));
+        if (found_storage == baseline->storages_.end()) {
+            return;
+        }
+        storage_ = found_storage->second.get();
+        for (std::size_t dense = 0; dense < storage_->dense_size(); ++dense) {
+            const std::uint32_t index = storage_->dense_index_at(dense);
+            if (index >= dense_by_index_.size()) {
+                dense_by_index_.resize(static_cast<std::size_t>(index) + 1U, no_value);
+            }
+            dense_by_index_[index] = dense;
+        }
     }
-    std::vector<unsigned char> quantized(ops.quantized_size);
-    ops.quantize(value, quantized.data());
-    return quantized;
-}
 
-static std::vector<unsigned char> baseline_quantized(
-    const Registry::Snapshot* baseline,
-    const Registry::ComponentRecord& record,
-    const ComponentSerializationOps& ops,
-    std::uint32_t entity_index) {
-    if (baseline == nullptr) {
-        return {};
+    // The baseline's value at the index, quantized, or nothing if the baseline has none there.
+    std::vector<unsigned char> quantized(const ComponentSerializationOps& ops, std::uint32_t entity_index) const {
+        if (entity_index >= dense_by_index_.size() || dense_by_index_[entity_index] == no_value) {
+            return {};
+        }
+        std::vector<unsigned char> quantized(ops.quantized_size);
+        ops.quantize(storage_->get_dense(dense_by_index_[entity_index]), quantized.data());
+        return quantized;
     }
-    const auto found_storage = baseline->storages_.find(Registry::entity_index(record.entity));
-    if (found_storage == baseline->storages_.end() ||
-        !found_storage->second->contains_index(entity_index)) {
-        return {};
-    }
-    return quantized_value(ops, *found_storage->second, entity_index);
-}
+
+private:
+    static constexpr std::size_t no_value = std::numeric_limits<std::size_t>::max();
+    const Registry::TypeErasedStorage* storage_ = nullptr;
+    std::vector<std::size_t> dense_by_index_;
+};
 
 static void write_entities(BitBuffer& body, const std::vector<std::uint64_t>& entities) {
     detail::write_bits(body, static_cast<std::uint64_t>(entities.size()), 32U);
@@ -725,6 +734,7 @@ static void write_persistent_storages(
             throw std::logic_error("persistent snapshot component name table is incomplete");
         }
         const ComponentSerializationRegistry::Entry* serialization_entry = persistent_serialization_for(serialization, record);
+        const BaselineValues baseline_values(baseline, record);
 
         detail::write_bits(body, found_name->second, 32U);
         detail::write_bits(body, record.info.tag ? 1U : 0U, 1U);
@@ -733,13 +743,12 @@ static void write_persistent_storages(
         for (std::size_t dense = 0; dense < storage.dense_size(); ++dense) {
             const std::uint32_t entity_index = storage.dense_index_at(dense);
             detail::write_bits(body, entity_index, 32U);
-            detail::write_bits(body, storage.is_dirty(entity_index) ? 1U : 0U, 1U);
+            detail::write_bits(body, storage.is_dirty_dense(dense) ? 1U : 0U, 1U);
             if (!record.info.tag) {
                 const ComponentSerializationOps& ops = serialization_entry->ops;
                 std::vector<unsigned char> current(ops.quantized_size);
                 ops.quantize(storage.get_dense(dense), current.data());
-                const std::vector<unsigned char> previous =
-                    baseline_quantized(baseline, record, ops, entity_index);
+                const std::vector<unsigned char> previous = baseline_values.quantized(ops, entity_index);
                 BitBuffer payload;
                 ComponentSerializationContext serialization_context;
                 ops.serialize(
@@ -772,6 +781,7 @@ static std::unique_ptr<Registry::TypeErasedStorage> read_persistent_storage(
     }
     const ComponentSerializationRegistry::Entry* serialization_entry = persistent_serialization_for(serialization, record);
     auto storage = std::make_unique<Registry::TypeErasedStorage>(record);
+    const BaselineValues baseline_values(baseline, record);
     const auto dense_count = detail::read_bits(body, 32U);
     for (std::uint64_t dense = 0; dense < dense_count; ++dense) {
         std::uint32_t entity_index = static_cast<std::uint32_t>(detail::read_bits(body, 32U));
@@ -785,8 +795,7 @@ static std::unique_ptr<Registry::TypeErasedStorage> read_persistent_storage(
         } else {
             BitBuffer payload = read_payload(body);
             const ComponentSerializationOps& ops = serialization_entry->ops;
-            const std::vector<unsigned char> previous =
-                baseline_quantized(baseline, record, ops, entity_index);
+            const std::vector<unsigned char> previous = baseline_values.quantized(ops, entity_index);
             std::vector<unsigned char> quantized;
             quantized.resize(ops.quantized_size);
             ComponentSerializationContext serialization_context;
@@ -1354,8 +1363,10 @@ void Registry::restore_delta_snapshot(const DeltaSnapshot& snapshot) {
                 delta_storage.has_destroy_tombstone_at_position(tombstone)) {
                 continue;
             }
+            // A component added and removed since the baseline is removed in the delta of a registry that never
+            // had it; the baseline token, checked above, is what guards against a delta of another state.
             if (target_storage == nullptr || !target_storage->contains_index(removed_entity_index)) {
-                throw std::logic_error("ashiato delta snapshot component removal does not match registry state");
+                continue;
             }
             remove_from_groups_before_component_removal(removed_entity_index, component_index);
             target_storage->remove(entity);

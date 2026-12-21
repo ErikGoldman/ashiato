@@ -1949,8 +1949,9 @@ private:
         bool is_dirty(std::uint32_t index) const;
         void clear_all_dirty();
         void mark_dirty(std::uint32_t index);
-        std::size_t dense_size() const noexcept;
-        std::uint32_t dense_index_at(std::size_t dense) const;
+        // Defined inline because view iteration calls both once per entity.
+        std::size_t dense_size() const noexcept { return size_; }
+        std::uint32_t dense_index_at(std::size_t dense) const { return dense_indices_[dense]; }
         std::uint32_t dense_position(std::uint32_t index) const;
         bool contains_index(std::uint32_t index) const;
         bool has_dirty_entries() const;
@@ -2002,6 +2003,7 @@ private:
         bool has_dirty_tombstone_at_position(std::size_t position) const;
         bool has_destroy_tombstone_at_position(std::size_t position) const;
         const void* get_dense(std::size_t dense) const;
+        bool is_dirty_dense(std::size_t dense) const;
         void swap_dense(std::uint32_t lhs, std::uint32_t rhs);
         void move_index_to_dense(std::uint32_t index, std::uint32_t dense);
         void* write_unchecked_without_dirty(std::uint32_t index);
@@ -3555,6 +3557,10 @@ private:
 
     template <typename Fn>
     static void visit_dense(Derived& view, Fn& callback, TypeErasedStorage& driver, std::size_t dense) {
+        // Earlier callbacks may have removed driver components, shrinking the storage below the starting size.
+        if (dense >= driver.dense_size()) {
+            return;
+        }
         const std::uint32_t index = driver.dense_index_at(dense);
         if (!view.contains_all(index)) {
             return;

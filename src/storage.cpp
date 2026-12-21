@@ -304,14 +304,6 @@ void Registry::TypeErasedStorage::mark_dirty(std::uint32_t index) {
     mark_dirty_dense(sparse_[index]);
 }
 
-std::size_t Registry::TypeErasedStorage::dense_size() const noexcept {
-    return size_;
-}
-
-std::uint32_t Registry::TypeErasedStorage::dense_index_at(std::size_t dense) const {
-    return dense_indices_[dense];
-}
-
 std::uint32_t Registry::TypeErasedStorage::dense_position(std::uint32_t index) const {
     return contains(index) ? sparse_[index] : npos;
 }
@@ -379,6 +371,10 @@ const void* Registry::TypeErasedStorage::get_dense(std::size_t dense) const {
         return nullptr;
     }
     return data_ + dense * info_.size;
+}
+
+bool Registry::TypeErasedStorage::is_dirty_dense(std::size_t dense) const {
+    return dirty_[dense] != 0;
 }
 
 void Registry::TypeErasedStorage::swap_dense(std::uint32_t lhs, std::uint32_t rhs) {
